@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Filo Barbería</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Filo Barbería: cortes a tijera, fades, arreglo de barba y afeitado tradicional con toalla caliente. Reserva tu cita online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: una sola columna editorial, mucho aire, líneas finas como separadores; la barra giratoria es el único gesto visual. */
+:root {
+  color-scheme: dark;
+  --bg: #0e0d0c;
+  --surface: #161513;
+  --line: #2b2825;
+  --fg: #ece6dc;
+  --muted: #958e83;
+  --accent: #c2a476;
+  --accent-ink: #14110d;
+  --danger: #d98b7a;
+
+  --display: "Big Shoulders Display", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: clamp(2rem, 5vw, 3.25rem);
+  --step-3: clamp(3.25rem, 11vw, 8.5rem);
+
+  --max: 72rem;
+  --header-h: 4.25rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 1rem); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--body);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  background: var(--bg);
+}
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+
+.wrap {
+  max-width: var(--max);
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 720px) {
+  .wrap {
+    padding-left: max(2.5rem, env(safe-area-inset-left, 0px));
+    padding-right: max(2.5rem, env(safe-area-inset-right, 0px));
+  }
+}
+
+h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 0.95; margin: 0; text-wrap: balance; letter-spacing: 0.005em; }
+p { margin: 0; }
+.eyebrow {
+  font-family: var(--mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 20;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; height: var(--header-h); }
+.logo { display: flex; align-items: baseline; gap: 0.6rem; text-decoration: none; }
+.logo b { font-family: var(--display); font-weight: 800; font-size: 1.9rem; letter-spacing: 0.08em; line-height: 1; }
+.logo span { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+.nav { display: flex; align-items: center; gap: 2rem; }
+.nav ul { display: flex; gap: 1.75rem; list-style: none; margin: 0; padding: 0; }
+.nav ul a { text-decoration: none; font-size: 0.9rem; color: var(--muted); transition: color .2s; }
+.nav ul a:hover { color: var(--fg); }
+.menu-btn { display: none; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem;
+  font: 600 0.9rem/1 var(--body);
+  letter-spacing: 0.02em;
+  padding: 0.95rem 1.5rem;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.btn:hover { background: transparent; color: var(--accent); }
+.btn.ghost { background: transparent; color: var(--fg); border-color: var(--line); }
+.btn.ghost:hover { border-color: var(--fg); }
+.btn.sm { padding: 0.7rem 1.1rem; font-size: 0.85rem; }
+
+@media (max-width: 860px) {
+  .nav ul {
+    position: absolute; top: var(--header-h); left: 0; right: 0;
+    flex-direction: column; gap: 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .nav ul[hidden] { display: none !important; }
+  .nav ul a { display: block; padding: 1rem 0; border-top: 1px solid var(--line); font-size: 1rem; color: var(--fg); }
+  .menu-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2.75rem; height: 2.75rem;
+    background: none; border: 1px solid var(--line); color: var(--fg); cursor: pointer;
+  }
+  .nav { gap: 0.75rem; }
+}
+@media (min-width: 861px) { .nav ul[hidden] { display: flex !important; } }
+
+/* ---------- Hero ---------- */
+.hero { border-bottom: 1px solid var(--line); }
+.hero .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3rem;
+  align-items: end;
+  padding-block: clamp(4rem, 10vw, 8rem) clamp(3rem, 7vw, 5.5rem);
+}
+.hero h1 { font-size: var(--step-3); font-weight: 800; text-transform: uppercase; margin-top: 1.25rem; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero-copy { min-width: 0; }
+.hero p.lead { max-width: 34rem; margin-top: 2rem; color: var(--muted); font-size: 1.075rem; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.5rem; }
+.countdown { margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); display: grid; gap: 1.25rem; }
+.countdown .eyebrow { color: var(--accent); }
+.cd { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 36rem; }
+.cd div { display: grid; gap: 0.4rem; padding-right: 1rem; min-width: 0; }
+.cd div + div { padding-left: 1rem; border-left: 1px solid var(--line); }
+.cd b { font-family: var(--display); font-weight: 700; font-size: clamp(2.5rem, 8vw, 4.75rem); line-height: 0.9; font-variant-numeric: tabular-nums; }
+.cd div:last-child b { color: var(--accent); }
+.cd span { font-family: var(--mono); font-size: var(--step--1); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.cd-open { font-size: 1.1rem; }
+.countdown.is-open .cd { display: none; }
+
+.pole { width: 3.5rem; display: flex; flex-direction: column; align-items: center; }
+.pole-cap { width: 100%; height: 0.9rem; border: 1px solid var(--line); background: var(--surface); }
+.pole-glass {
+  width: 2.5rem; height: 22rem;
+  border-inline: 1px solid var(--line);
+  background: repeating-linear-gradient(-55deg, var(--accent) 0 9px, transparent 9px 18px, var(--fg) 18px 20px, transparent 20px 32px);
+  background-size: 100% 200%;
+  opacity: .85;
+  animation: spin 6s linear infinite;
+}
+@keyframes spin { to { background-position: 0 -100%; } }
+@media (prefers-reduced-motion: reduce) { .pole-glass { animation: none; } html { scroll-behavior: auto; } }
+@media (max-width: 720px) {
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); }
+  .pole { display: none; }
+}
+
+/* ---------- Sections ---------- */
+section.block { border-bottom: 1px solid var(--line); }
+section.block > .wrap { padding-block: clamp(4rem, 9vw, 7rem); }
+.section-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem 3rem; align-items: end; margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+.section-head h2 { font-size: var(--step-2); text-transform: uppercase; margin-top: 0.9rem; }
+.section-head p { color: var(--muted); max-width: 30rem; }
+@media (max-width: 720px) { .section-head { grid-template-columns: minmax(0, 1fr); } }
+
+/* Servicios: carta de precios */
+.menu { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 4rem; }
+.menu li { padding: 1.5rem 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 1.5rem; }
+.menu h3 { font-size: 1.65rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.02em; }
+.menu .price { font-family: var(--mono); font-size: 1.1rem; color: var(--accent); font-variant-numeric: tabular-nums; align-self: baseline; }
+.menu p { color: var(--muted); font-size: 0.93rem; }
+.menu .dur { font-family: var(--mono); font-size: var(--step--1); color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 860px) { .menu { grid-template-columns: minmax(0, 1fr); } }
+.menu-note { margin-top: 2rem; font-size: var(--step--1); color: var(--muted); font-family: var(--mono); }
+
+/* Experiencia: secuencia real del servicio */
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.steps li { padding: 1.75rem 1.5rem 0 0; display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
+.steps li + li { padding-left: 1.5rem; border-left: 1px solid var(--line); }
+.steps .n { font-family: var(--mono); font-size: var(--step--1); color: var(--accent); }
+.steps h3 { font-size: 1.5rem; text-transform: uppercase; }
+.steps p { color: var(--muted); font-size: 0.92rem; }
+.steps .t { font-family: var(--mono); font-size: var(--step--1); color: var(--muted); margin-top: auto; padding-top: 0.5rem; }
+@media (max-width: 960px) {
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .steps li, .steps li + li { padding: 1.5rem 0; border-left: 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 0.4rem 1rem; }
+  .steps li > :not(.n) { grid-column: 2; }
+  .steps .n { grid-row: 1 / span 3; padding-top: 0.3rem; }
+  .steps .t { margin-top: 0; padding-top: 0; }
+}
+
+/* Equipo */
+.team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.barber { border: 1px solid var(--line); background: var(--surface); display: flex; flex-direction: column; }
+.monogram {
+  aspect-ratio: 4 / 3; max-width: 100%;
+  display: grid; place-items: center;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--display); font-weight: 800; font-size: clamp(4rem, 9vw, 6rem);
+  color: var(--line);
+  background: linear-gradient(180deg, var(--surface), var(--bg));
+  letter-spacing: 0.04em;
+  transition: color .3s;
+}
+.barber:hover .monogram { color: var(--accent); }
+.barber-body { padding: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
+.barber h3 { font-size: 1.75rem; text-transform: uppercase; }
+.barber .role { color: var(--muted); font-size: 0.93rem; }
+.barber dl { margin: 1rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.35rem 1rem; font-size: var(--step--1); }
+.barber dt { font-family: var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.barber dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+@media (max-width: 860px) { .team { grid-template-columns: minmax(0, 1fr); } .monogram { aspect-ratio: 16 / 7; } }
+
+/* Reserva */
+.booking { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 3rem; align-items: start; }
+@media (max-width: 900px) { .booking { grid-template-columns: minmax(0, 1fr); } }
+form { display: grid; gap: 1.75rem; min-width: 0; }
+.field { display: grid; gap: 0.6rem; min-width: 0; }
+.field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+@media (max-width: 560px) { .field-row { grid-template-columns: minmax(0, 1fr); } }
+label, legend { font-family: var(--mono); font-size: var(--step--1); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 0; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 0.6rem; }
+input, select {
+  width: 100%;
+  font: 400 1rem/1.4 var(--body);
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0;
+  padding: 0.85rem 1rem;
+  appearance: none;
+  -webkit-appearance: none;
+}
+select {
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: calc(100% - 1.25rem) 55%, calc(100% - 0.9rem) 55%;
+  background-size: 0.35rem 0.35rem;
+  background-repeat: no-repeat;
+  padding-right: 2.5rem;
+}
+input:focus, select:focus { outline: none; border-color: var(--accent); }
+input::placeholder { color: var(--muted); opacity: .7; }
+input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.8); cursor: pointer; }
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.25rem, 1fr)); gap: 0.5rem; }
+.slot input { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; }
+.slot span {
+  display: block; text-align: center;
+  font-family: var(--mono); font-size: 0.9rem; font-variant-numeric: tabular-nums;
+  padding: 0.65rem 0;
+  border: 1px solid var(--line);
+  cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.slot span:hover { border-color: var(--fg); }
+.slot input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.slot input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.slot input:disabled + span { color: var(--line); text-decoration: line-through; cursor: not-allowed; border-color: var(--surface); }
+.slots-msg { color: var(--muted); font-size: 0.93rem; padding: 1rem; border: 1px dashed var(--line); }
+.error { color: var(--danger); font-size: 0.88rem; min-height: 1.3em; }
+
+.summary { position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--header-h) + 1.5rem); border: 1px solid var(--line); background: var(--surface); padding: 1.75rem; display: grid; gap: 1.25rem; min-width: 0; }
+.summary h3 { font-size: 1.75rem; text-transform: uppercase; }
+.summary dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0; }
+.summary dt, .summary dd { padding: 0.7rem 0; border-top: 1px solid var(--line); }
+.summary dt { font-family: var(--mono); font-size: var(--step--1); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.summary dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.summary .total dd { font-family: var(--mono); color: var(--accent); font-size: 1.15rem; }
+.summary .btn { width: 100%; }
+.summary small { color: var(--muted); font-size: 0.8rem; line-height: 1.5; }
+@media (max-width: 900px) { .summary { position: static; } }
+
+.done { border: 1px solid var(--accent); padding: 2rem; display: grid; gap: 1rem; }
+.done h3 { font-size: 2.25rem; text-transform: uppercase; color: var(--accent); }
+.done p { color: var(--muted); max-width: 32rem; }
+.done strong { color: var(--fg); font-weight: 500; }
+
+/* Visítanos */
+.visit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem; }
+@media (max-width: 860px) { .visit { grid-template-columns: minmax(0, 1fr); gap: 3rem; } }
+.hours { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.hours th, .hours td { padding: 0.9rem 0; border-top: 1px solid var(--line); text-align: left; font-weight: 400; }
+.hours td { text-align: right; font-family: var(--mono); font-size: 0.93rem; }
+.hours tr.closed td { color: var(--muted); }
+.hours tr.today th, .hours tr.today td { color: var(--accent); }
+.hours tr.today th::after { content: "Hoy"; margin-left: 0.75rem; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; border: 1px solid currentColor; padding: 0.1rem 0.4rem; vertical-align: 0.15em; }
+.contact { display: grid; gap: 2rem; align-content: start; }
+.contact h3 { font-size: 1.1rem; font-family: var(--mono); font-weight: 400; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 0.6rem; }
+.contact .big { font-family: var(--display); font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 700; line-height: 1.05; text-transform: uppercase; }
+.contact .line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.copy-btn { font: 500 0.75rem/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; background: none; color: var(--muted); border: 1px solid var(--line); padding: 0.45rem 0.6rem; cursor: pointer; }
+.copy-btn:hover { color: var(--fg); border-color: var(--fg); }
+.text-link { color: var(--accent); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 1px; }
+.text-link:hover { color: var(--fg); }
+
+/* Footer */
+.site-footer .wrap { padding-block: 3rem; display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; justify-content: space-between; align-items: center; }
+.site-footer p, .site-footer a { color: var(--muted); font-size: 0.85rem; }
+.site-footer ul { display: flex; flex-wrap: wrap; gap: 1.5rem; list-style: none; margin: 0; padding: 0; }
+.site-footer a { text-decoration: none; }
+.site-footer a:hover { color: var(--fg); }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="#inicio" aria-label="Filo Barbería, inicio">
+      <b>FILO</b><span>Barbería</span>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      <ul id="nav-links" hidden>
+        <li><a href="#servicios">Servicios</a></li>
+        <li><a href="#experiencia">Experiencia</a></li>
+        <li><a href="#equipo">Equipo</a></li>
+        <li><a href="#visitanos">Visítanos</a></li>
+      </ul>
+      <a class="btn sm" href="#reserva">Reservar</a>
+      <button class="menu-btn" id="menu-btn" type="button" aria-controls="nav-links" aria-expanded="false" aria-label="Abrir menú">
+        <svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><path d="M0 1h18M0 6h18M0 11h18" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="inicio">
+
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-copy">
+        <p class="eyebrow">Barbería de barrio · Nueva apertura</p>
+        <h1>Cortes precisos.<br><em>Sin prisa.</em></h1>
+        <p class="lead">Tijera, máquina y navaja en un local tranquilo. Cada cita tiene su tiempo reservado, así que nadie te corre la silla.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#reserva">Reservar cita</a>
+          <a class="btn ghost" href="#servicios">Ver servicios y precios</a>
+        </div>
+        <div class="countdown" id="countdown">
+          <p class="eyebrow" id="cd-label">Inauguración · miércoles 2 de diciembre, 10:00 h</p>
+          <div class="cd" role="timer" aria-label="Cuenta atrás para la inauguración">
+            <div><b id="cd-d">00</b><span>Días</span></div>
+            <div><b id="cd-h">00</b><span>Horas</span></div>
+            <div><b id="cd-m">00</b><span>Min</span></div>
+            <div><b id="cd-s">00</b><span>Seg</span></div>
+          </div>
+          <p class="cd-open" id="cd-open" hidden>Ya estamos abiertos. Pasa a conocernos o reserva tu primera cita.</p>
+        </div>
+      </div>
+      <div class="pole" aria-hidden="true">
+        <div class="pole-cap"></div>
+        <div class="pole-glass"></div>
+        <div class="pole-cap"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="servicios">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Servicios</p>
+          <h2>La carta</h2>
+        </div>
+        <p>Precios cerrados, IVA incluido. La duración es el tiempo que bloqueamos en la agenda para ti.</p>
+      </div>
+      <ul class="menu">
+        <li>
+          <h3>Corte clásico</h3><span class="price">18 €</span>
+          <p>Tijera y máquina, lavado y peinado con producto.</p><span class="dur">45 min</span>
+        </li>
+        <li>
+          <h3>Skin fade</h3><span class="price">20 €</span>
+          <p>Degradado a piel con transición limpia y perfilado a navaja.</p><span class="dur">50 min</span>
+        </li>
+        <li>
+          <h3>Arreglo de barba</h3><span class="price">14 €</span>
+          <p>Rebajado, líneas a navaja, toalla caliente y aceite.</p><span class="dur">30 min</span>
+        </li>
+        <li>
+          <h3>Afeitado tradicional</h3><span class="price">20 €</span>
+          <p>Doble pasada a navaja con espuma de brocha y bálsamo.</p><span class="dur">40 min</span>
+        </li>
+        <li>
+          <h3>Corte + barba</h3><span class="price">30 €</span>
+          <p>El servicio completo. Sale más a cuenta que por separado.</p><span class="dur">75 min</span>
+        </li>
+        <li>
+          <h3>Corte infantil</h3><span class="price">13 €</span>
+          <p>Hasta 12 años. Con paciencia y sin sustos.</p><span class="dur">30 min</span>
+        </li>
+      </ul>
+      <p class="menu-note">Si llegas más de 15 min tarde, puede que tengamos que acortar el servicio.</p>
+    </div>
+  </section>
+
+  <section class="block" id="experiencia">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Experiencia</p>
+          <h2>Así es una cita</h2>
+        </div>
+        <p>El mismo orden cada vez, para que el resultado también sea el mismo cada vez.</p>
+      </div>
+      <ol class="steps">
+        <li><span class="n">01</span><h3>Consulta</h3><p>Hablamos de lo que quieres, de tu tipo de pelo y de cuánto tiempo le dedicas por la mañana.</p><span class="t">~5 min</span></li>
+        <li><span class="n">02</span><h3>Lavado</h3><p>Champú según tu cuero cabelludo y masaje corto. El pelo limpio se corta mejor.</p><span class="t">~5 min</span></li>
+        <li><span class="n">03</span><h3>Corte</h3><p>Primero la estructura, luego el detalle. Te enseñamos el espejo trasero antes de cerrar.</p><span class="t">25–40 min</span></li>
+        <li><span class="n">04</span><h3>Toalla caliente</h3><p>Abre el poro y relaja la piel antes de pasar la navaja por cuello y patillas.</p><span class="t">~3 min</span></li>
+        <li><span class="n">05</span><h3>Acabado</h3><p>Producto, peinado y una explicación rápida para que te salga igual en casa.</p><span class="t">~5 min</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="equipo">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Equipo</p>
+          <h2>Tres sillones, tres manos</h2>
+        </div>
+        <p>Puedes elegir barbero al reservar o dejar que te asignemos el primero libre.</p>
+      </div>
+      <div class="team">
+        <article class="barber">
+          <div class="monogram" aria-hidden="true">AM</div>
+          <div class="barber-body">
+            <h3>Andrés Molina</h3>
+            <p class="role">Fundador. Corte clásico a tijera y peinados con raya.</p>
+            <dl><dt>Oficio</dt><dd>14 años</dd><dt>Pide</dt><dd>Corte clásico</dd></dl>
+          </div>
+        </article>
+        <article class="barber">
+          <div class="monogram" aria-hidden="true">IS</div>
+          <div class="barber-body">
+            <h3>Iker Sáez</h3>
+            <p class="role">Fades, texturas y cortes cortos con mucho trabajo de máquina.</p>
+            <dl><dt>Oficio</dt><dd>8 años</dd><dt>Pide</dt><dd>Skin fade</dd></dl>
+          </div>
+        </article>
+        <article class="barber">
+          <div class="monogram" aria-hidden="true">LN</div>
+          <div class="barber-body">
+            <h3>Leo Navarro</h3>
+            <p class="role">Barbas de cualquier largo y afeitado tradicional a navaja.</p>
+            <dl><dt>Oficio</dt><dd>6 años</dd><dt>Pide</dt><dd>Afeitado tradicional</dd></dl>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="reserva">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Reserva</p>
+          <h2>Elige tu hueco</h2>
+        </div>
+        <p>Ya puedes reservar a partir del día de la inauguración, el 2 de diciembre. Abrimos de martes a sábado y las horas tachadas están ocupadas.</p>
+      </div>
+
+      <div class="booking">
+        <div id="booking-main">
+          <form id="booking-form" novalidate>
+            <div class="field-row">
+              <div class="field">
+                <label for="f-service">Servicio</label>
+                <select id="f-service" name="service">
+                  <option value="clasico" data-min="45" data-price="18">Corte clásico</option>
+                  <option value="fade" data-min="50" data-price="20">Skin fade</option>
+                  <option value="barba" data-min="30" data-price="14">Arreglo de barba</option>
+                  <option value="afeitado" data-min="40" data-price="20">Afeitado tradicional</option>
+                  <option value="combo" data-min="75" data-price="30">Corte + barba</option>
+                  <option value="infantil" data-min="30" data-price="13">Corte infantil</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="f-barber">Barbero</label>
+                <select id="f-barber" name="barber">
+                  <option value="any">El primero libre</option>
+                  <option value="andres">Andrés Molina</option>
+                  <option value="iker">Iker Sáez</option>
+                  <option value="leo">Leo Navarro</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="f-date">Fecha</label>
+              <input id="f-date" name="date" type="date">
+            </div>
+
+            <fieldset>
+              <legend>Hora</legend>
+              <div class="slots" id="slots" role="radiogroup" aria-label="Horas disponibles"></div>
+            </fieldset>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="f-name">Nombre</label>
+                <input id="f-name" name="name" type="text" autocomplete="name" placeholder="Tu nombre">
+              </div>
+              <div class="field">
+                <label for="f-phone">Teléfono</label>
+                <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="600 000 000">
+              </div>
+            </div>
+            <p class="error" id="form-error" role="alert"></p>
+          </form>
+        </div>
+
+        <aside class="summary" aria-live="polite">
+          <h3>Tu cita</h3>
+          <dl>
+            <dt>Servicio</dt><dd id="s-service">—</dd>
+            <dt>Barbero</dt><dd id="s-barber">—</dd>
+            <dt>Día</dt><dd id="s-date">—</dd>
+            <dt>Hora</dt><dd id="s-time">Elige una hora</dd>
+            <dt>Duración</dt><dd id="s-dur">—</dd>
+          </dl>
+          <dl class="total"><dt>Total</dt><dd id="s-price">—</dd></dl>
+          <button class="btn" type="submit" form="booking-form" id="submit-btn">Confirmar reserva</button>
+          <small>Pagas en el local, en efectivo o con tarjeta. Si no puedes venir, avísanos con 24 h.</small>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="visitanos">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Visítanos</p>
+          <h2>Horario y dirección</h2>
+        </div>
+        <p>A dos minutos del metro. Hay aparcamiento público en la misma calle.</p>
+      </div>
+      <div class="visit">
+        <table class="hours" aria-label="Horario de apertura">
+          <tbody>
+            <tr data-day="1" class="closed"><th scope="row">Lunes</th><td>Cerrado</td></tr>
+            <tr data-day="2"><th scope="row">Martes</th><td>10:00 – 20:00</td></tr>
+            <tr data-day="3"><th scope="row">Miércoles</th><td>10:00 – 20:00</td></tr>
+            <tr data-day="4"><th scope="row">Jueves</th><td>10:00 – 20:00</td></tr>
+            <tr data-day="5"><th scope="row">Viernes</th><td>10:00 – 20:00</td></tr>
+            <tr data-day="6"><th scope="row">Sábado</th><td>09:00 – 18:00</td></tr>
+            <tr data-day="0" class="closed"><th scope="row">Domingo</th><td>Cerrado</td></tr>
+          </tbody>
+        </table>
+
+        <div class="contact">
+          <div>
+            <h3>Dirección</h3>
+            <p class="big">Calle de la Ribera 27<br>Madrid</p>
+            <p style="margin-top:.9rem"><a class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query=Calle+de+la+Ribera+27+Madrid" target="_blank" rel="noopener">Abrir en el mapa</a></p>
+          </div>
+          <div>
+            <h3>Teléfono</h3>
+            <div class="line">
+              <p class="big" id="phone-text">+34 910 000 000</p>
+              <button class="copy-btn" type="button" data-copy="phone-text">Copiar</button>
+            </div>
+          </div>
+          <div>
+            <h3>Correo</h3>
+            <div class="line">
+              <p id="mail-text">hola@filobarberia.es</p>
+              <button class="copy-btn" type="button" data-copy="mail-text">Copiar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <a class="logo" href="#inicio"><b>FILO</b><span>Barbería</span></a>
+    <ul>
+      <li><a href="#servicios">Servicios</a></li>
+      <li><a href="#reserva">Reserva</a></li>
+      <li><a href="#visitanos">Contacto</a></li>
+      <li><a href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram</a></li>
+    </ul>
+    <p>© <span id="year">2026</span> Filo Barbería</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Menú móvil
+  var menuBtn = document.getElementById('menu-btn');
+  var links = document.getElementById('nav-links');
+  menuBtn.addEventListener('click', function () {
+    var open = links.hidden;
+    links.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', String(open));
+    menuBtn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+  });
+  links.addEventListener('click', function (e) {
+    if (e.target.tagName === 'A' && window.matchMedia('(max-width: 860px)').matches) {
+      links.hidden = true;
+      menuBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // ---------- Cuenta atrás para la inauguración (hora de Madrid) ----------
+  var OPENING = new Date('2026-12-02T10:00:00+01:00');
+  var cdBox = document.getElementById('countdown');
+  var cdEls = ['cd-d', 'cd-h', 'cd-m', 'cd-s'].map(function (id) { return document.getElementById(id); });
+  var cdTimer = null;
+  function tick() {
+    var diff = OPENING - Date.now();
+    if (diff <= 0) {
+      cdBox.classList.add('is-open');
+      document.getElementById('cd-open').hidden = false;
+      document.getElementById('cd-label').textContent = 'Inaugurado el 2 de diciembre';
+      if (cdTimer) clearInterval(cdTimer);
+      return;
+    }
+    var s = Math.floor(diff / 1000);
+    var parts = [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60];
+    parts.forEach(function (v, i) { cdEls[i].textContent = String(v).padStart(2, '0'); });
+  }
+  tick();
+  cdTimer = setInterval(tick, 1000);
+
+  // Día de hoy en el horario
+  var todayRow = document.querySelector('.hours tr[data-day="' + new Date().getDay() + '"]');
+  if (todayRow) todayRow.classList.add('today');
+
+  // Copiar teléfono / correo
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var el = document.getElementById(btn.dataset.copy);
+      var text = el.textContent.trim();
+      var done = function () { btn.textContent = 'Copiado'; setTimeout(function () { btn.textContent = 'Copiar'; }, 1600); };
+      var fallback = function () {
+        var r = document.createRange(); r.selectNodeContents(el);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        btn.textContent = 'Seleccionado';
+        setTimeout(function () { btn.textContent = 'Copiar'; }, 1600);
+      };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, fallback);
+        } else { fallback(); }
+      } catch (e) { fallback(); }
+    });
+  });
+
+  // ---------- Reserva ----------
+  // Horario: [apertura, cierre] en minutos desde medianoche, por día de la semana (0 = domingo).
+  var HOURS = { 0: null, 1: null, 2: [600, 1200], 3: [600, 1200], 4: [600, 1200], 5: [600, 1200], 6: [540, 1080] };
+  var STEP = 30;
+
+  var form = document.getElementById('booking-form');
+  var fService = document.getElementById('f-service');
+  var fBarber = document.getElementById('f-barber');
+  var fDate = document.getElementById('f-date');
+  var fName = document.getElementById('f-name');
+  var fPhone = document.getElementById('f-phone');
+  var slotsEl = document.getElementById('slots');
+  var errorEl = document.getElementById('form-error');
+  var submitBtn = document.getElementById('submit-btn');
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function toISO(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function fromISO(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function fmtTime(m) { return pad(Math.floor(m / 60)) + ':' + pad(m % 60); }
+  var dateFmt = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+  function fmtDate(d) { var s = dateFmt.format(d); return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  // Primer día abierto a partir de hoy
+  function nextOpenDay(from) {
+    var d = new Date(from.getFullYear(), from.getMonth(), from.getDate());
+    var nowMin = from.getHours() * 60 + from.getMinutes();
+    for (var i = 0; i < 14; i++) {
+      var h = HOURS[d.getDay()];
+      if (h && (i > 0 || nowMin < h[1] - 60)) return d;
+      d.setDate(d.getDate() + 1);
+    }
+    return d;
+  }
+
+  // Ocupación de ejemplo, estable para cada día y barbero (sustituir por la agenda real).
+  function isTaken(iso, barber, minute) {
+    var s = iso + barber + minute, h = 0;
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    var threshold = barber === 'any' ? 15 : 35;
+    return (h % 100) < threshold;
+  }
+
+  var now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  var openingDay = new Date(OPENING.getFullYear(), OPENING.getMonth(), OPENING.getDate());
+  var firstDay = today < openingDay ? openingDay : today;
+  var maxDate = new Date(firstDay); maxDate.setDate(maxDate.getDate() + 60);
+  fDate.min = toISO(firstDay);
+  fDate.max = toISO(maxDate);
+  fDate.value = toISO(nextOpenDay(now < OPENING ? OPENING : now));
+
+  var selectedTime = null;
+
+  function currentService() { return fService.options[fService.selectedIndex]; }
+
+  function renderSlots() {
+    slotsEl.innerHTML = '';
+    if (!fDate.value) { slotsEl.innerHTML = '<p class="slots-msg">Elige una fecha para ver las horas libres.</p>'; return; }
+    var d = fromISO(fDate.value);
+    if (d < today) { slotsEl.innerHTML = '<p class="slots-msg">Esa fecha ya ha pasado. Elige un día a partir de hoy.</p>'; selectedTime = null; return; }
+    if (d < openingDay) { slotsEl.innerHTML = '<p class="slots-msg">Abrimos el 2 de diciembre. Elige ese día o uno posterior.</p>'; selectedTime = null; return; }
+    var hours = HOURS[d.getDay()];
+    if (!hours) { slotsEl.innerHTML = '<p class="slots-msg">Ese día está cerrado. Abrimos de martes a sábado.</p>'; selectedTime = null; return; }
+
+    var dur = +currentService().dataset.min;
+    var isToday = toISO(d) === toISO(today);
+    var nowMin = now.getHours() * 60 + now.getMinutes() + 30;
+    var any = false, keep = false;
+
+    for (var m = hours[0]; m + dur <= hours[1]; m += STEP) {
+      if (isToday && m < nowMin) continue;
+      any = true;
+      var taken = isTaken(fDate.value, fBarber.value, m);
+      var lab = document.createElement('label');
+      lab.className = 'slot';
+      var inp = document.createElement('input');
+      inp.type = 'radio'; inp.name = 'time'; inp.value = m; inp.id = 'slot-' + m;
+      inp.disabled = taken;
+      if (!taken && selectedTime === m) { inp.checked = true; keep = true; }
+      var sp = document.createElement('span');
+      sp.textContent = fmtTime(m);
+      lab.append(inp, sp);
+      lab.title = taken ? 'Ocupado' : 'Libre';
+      slotsEl.append(lab);
+    }
+    if (!any) slotsEl.innerHTML = '<p class="slots-msg">No quedan horas libres hoy. Prueba con otro día.</p>';
+    if (!keep) selectedTime = null;
+  }
+
+  function renderSummary() {
+    var opt = currentService();
+    document.getElementById('s-service').textContent = opt.textContent;
+    document.getElementById('s-barber').textContent = fBarber.options[fBarber.selectedIndex].textContent;
+    document.getElementById('s-date').textContent = fDate.value ? fmtDate(fromISO(fDate.value)) : '—';
+    document.getElementById('s-time').textContent = selectedTime != null ? fmtTime(selectedTime) + ' – ' + fmtTime(selectedTime + +opt.dataset.min) : 'Elige una hora';
+    document.getElementById('s-dur').textContent = opt.dataset.min + ' min';
+    document.getElementById('s-price').textContent = opt.dataset.price + ' €';
+  }
+
+  function refresh() { errorEl.textContent = ''; renderSlots(); renderSummary(); }
+
+  [fService, fBarber, fDate].forEach(function (el) { el.addEventListener('change', refresh); });
+  slotsEl.addEventListener('change', function (e) {
+    if (e.target.name === 'time') { selectedTime = +e.target.value; errorEl.textContent = ''; renderSummary(); }
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var problems = [];
+    if (selectedTime == null) problems.push('elige una hora');
+    if (fName.value.trim().length < 2) problems.push('escribe tu nombre');
+    var digits = fPhone.value.replace(/\D/g, '');
+    if (digits.length < 9) problems.push('añade un teléfono de al menos 9 cifras');
+    if (problems.length) {
+      var msg = problems.join(', ');
+      errorEl.textContent = 'Para continuar, ' + msg + '.';
+      return;
+    }
+    // Aquí se conectaría el sistema de reservas real (API, Calendly, Booksy, etc.).
+    var opt = currentService();
+    var main = document.getElementById('booking-main');
+    main.innerHTML = '';
+    var box = document.createElement('div');
+    box.className = 'done';
+    var h = document.createElement('h3'); h.textContent = 'Solicitud enviada';
+    var p = document.createElement('p');
+    p.innerHTML = 'Gracias, <strong></strong>. Hemos recibido tu solicitud de <strong></strong> para el <strong></strong> a las <strong></strong>. Te confirmaremos por SMS al número que nos has dado.';
+    var strongs = p.querySelectorAll('strong');
+    strongs[0].textContent = fName.value.trim().split(' ')[0];
+    strongs[1].textContent = opt.textContent.toLowerCase();
+    strongs[2].textContent = fmtDate(fromISO(fDate.value)).toLowerCase();
+    strongs[3].textContent = fmtTime(selectedTime);
+    var again = document.createElement('button');
+    again.type = 'button'; again.className = 'btn ghost'; again.textContent = 'Hacer otra reserva';
+    again.style.justifySelf = 'start';
+    again.addEventListener('click', function () { window.location.reload(); });
+    box.append(h, p, again);
+    main.append(box);
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Solicitud enviada';
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
